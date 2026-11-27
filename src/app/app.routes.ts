@@ -9,6 +9,7 @@ import { AttendancePageComponent } from './features/attendances/pages/attendance
 import { CustomerDetailComponent } from './features/clients/components/customer-detail-view/customer-detail.component';
 import { LoginComponent } from './features/login/login-page.component';
 import { authGuard } from './core/guards/auth.guard';
+import { CashComponent } from './features/cash/pages/cash.component';
 
 export const routes: Routes = [
 
@@ -62,6 +63,10 @@ export const routes: Routes = [
             {
                 path: 'attendance',
                 component: AttendancePageComponent
+            }
+            , {
+                path: 'cash-register',
+                component: CashComponent
             }
 
         ]

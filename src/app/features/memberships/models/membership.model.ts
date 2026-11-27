@@ -27,5 +27,6 @@ export interface MembershipDetail {
 
     endDate: string | null;
     customerName: string;
-    planName: string
+    planName: string;
+    nuip: number;
 }

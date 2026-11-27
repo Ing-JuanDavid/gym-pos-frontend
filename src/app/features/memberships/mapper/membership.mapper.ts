@@ -20,7 +20,8 @@ export class MembershipMapper {
 
             endDate: dto.end_date,
             customerName: dto.customer_name,
-            planName: dto.plan_name
+            planName: dto.plan_name,
+            nuip: dto.nuip
         };
 
     }

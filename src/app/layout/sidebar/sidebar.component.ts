@@ -40,11 +40,6 @@ export class SidebarComponent {
       live: true
     },
     {
-      label: 'Resumen',
-      route: '/',
-      icon: LucideLayoutDashboard
-    },
-    {
       label: 'Asistencias',
       route: '/attendance',
       icon: LucideCalendarDays
@@ -68,11 +63,6 @@ export class SidebarComponent {
       icon: LucideShoppingCart
     },
     {
-      label: 'Productos',
-      route: '/products',
-      icon: LucidePackage
-    },
-    {
       label: 'Planes',
       route: '/plans',
       icon: LucideClipboardList
@@ -81,11 +71,6 @@ export class SidebarComponent {
       label: 'Caja',
       route: '/cash-register',
       icon: LucideWallet
-    },
-    {
-      label: 'Dispositivos',
-      route: '/devices',
-      icon: LucideMonitor
     }
   ];
 

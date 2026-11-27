@@ -10,12 +10,17 @@ import { MembershipService } from '../services/membership.service';
 import { MembershipDetail } from '../models/membership.model';
 import { LucideIdCard } from '@lucide/angular';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
 @Component({
     selector: 'app-membership-list',
     standalone: true,
     templateUrl: './membership-list.component.html',
-    imports: [LucideIdCard, DatePipe]
+    imports: [
+        LucideIdCard,
+        DatePipe,
+        RouterLink
+    ]
 })
 export class MembershipListComponent
     implements OnInit {
@@ -31,12 +36,42 @@ export class MembershipListComponent
             undefined
         );
 
-    searchNuip =
+    searchTerm =
         signal('');
-
 
     loading =
         signal(true);
+
+    filteredMemberships = computed(() => {
+
+        const search =
+            this.searchTerm()
+                .trim()
+                .toLowerCase();
+
+        if (!search) {
+            return this.memberships();
+        }
+
+        return this.memberships()
+            .filter(membership => {
+
+                const customerName =
+                    membership.customerName
+                        .toLowerCase();
+
+                const nuip =
+                    membership.nuip
+                        .toString();
+
+                return (
+                    customerName.includes(search) ||
+                    nuip.includes(search)
+                );
+
+            });
+
+    });
 
     activeMemberships =
         computed(() =>
@@ -84,6 +119,53 @@ export class MembershipListComponent
 
     }
 
+    toggleStatus(
+        membership: MembershipDetail
+    ): void {
+
+        const newStatus =
+            !membership.status;
+
+        this.membershipService
+            .update(
+                membership.membershipId,
+                newStatus
+            )
+            .subscribe({
+
+                next: () => {
+
+                    this.memberships.update(
+                        memberships =>
+                            memberships.map(m => {
+
+                                if (
+                                    m.membershipId !==
+                                    membership.membershipId
+                                ) {
+                                    return m;
+                                }
+
+                                return {
+                                    ...m,
+                                    status: newStatus
+                                };
+
+                            })
+                    );
+
+                },
+
+                error: error => {
+
+                    console.error(error);
+
+                }
+
+            });
+
+    }
+
     filterMemberships(
         active?: boolean
     ): void {
@@ -92,62 +174,8 @@ export class MembershipListComponent
             active
         );
 
-        const nuip =
-            Number(this.searchNuip());
-
-        if (nuip) {
-
-            this.searchMemberships();
-
-            return;
-        }
-
         this.loadMemberships();
 
     }
-
-    searchMemberships(): void {
-
-        const nuip =
-            Number(this.searchNuip());
-
-        if (!nuip) {
-
-            this.loadMemberships();
-
-            return;
-        }
-
-        this.loading.set(true);
-
-        this.membershipService
-            .getByCustomer(
-                nuip,
-                this.selectedFilter()
-            )
-            .subscribe({
-
-                next: memberships => {
-
-                    this.memberships.set(
-                        memberships
-                    );
-
-                    this.loading.set(false);
-
-                },
-
-                error: error => {
-
-                    console.error(error);
-
-                    this.loading.set(false);
-
-                }
-
-            });
-
-    }
-
 
 }

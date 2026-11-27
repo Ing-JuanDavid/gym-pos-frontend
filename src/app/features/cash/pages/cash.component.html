@@ -1,0 +1,347 @@
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div>
+
+        <p class="text-xs uppercase tracking-widest text-slate-400">
+            Operación
+        </p>
+
+        <h1 class="mt-2 text-4xl font-bold text-slate-800">
+            Caja
+        </h1>
+
+        <p class="mt-2 text-slate-500">
+            Apertura, cierre y control de movimientos.
+        </p>
+
+    </div>
+
+    @if (!currentSession()) {
+
+    <!-- Apertura -->
+    <div class="rounded-2xl border border-slate-200 bg-white p-6">
+
+        <h2 class="mb-4 text-xl font-semibold text-slate-800">
+            Abrir Caja
+        </h2>
+
+        <input type="number" [(ngModel)]="openingBalance" placeholder="Saldo inicial"
+            class="w-full rounded-xl border border-slate-200 px-4 py-3" />
+
+        <button (click)="openCash()"
+            class="mt-4 rounded-xl bg-indigo-600 px-5 py-3 font-medium text-white hover:bg-indigo-700">
+            Abrir caja
+        </button>
+
+    </div>
+
+    } @else {
+
+    <!-- KPI -->
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+
+            <p class="text-xs uppercase tracking-widest text-slate-400">
+                Entradas
+            </p>
+
+            <h2 class="mt-2 text-3xl font-bold text-green-600">
+                {{ totalEntries() | currency:'COP':'symbol':'1.0-0' }}
+            </h2>
+
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+
+            <p class="text-xs uppercase tracking-widest text-slate-400">
+                Salidas
+            </p>
+
+            <h2 class="mt-2 text-3xl font-bold text-red-600">
+                {{ totalExits() | currency:'COP':'symbol':'1.0-0' }}
+            </h2>
+
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+
+            <p class="text-xs uppercase tracking-widest text-slate-400">
+                Saldo Sistema
+            </p>
+
+            <h2 class="mt-2 text-3xl font-bold text-indigo-600">
+                {{ systemBalance() | currency:'COP':'symbol':'1.0-0' }}
+            </h2>
+
+        </div>
+
+    </div>
+
+    <!-- Información sesión actual -->
+    <div class="rounded-2xl border border-slate-200 bg-white p-6">
+
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+
+            <div>
+
+                <h2 class="text-xl font-semibold text-slate-800">
+                    Caja abierta
+                </h2>
+
+                <p class="mt-1 text-sm text-slate-500">
+                    Apertura:
+                    {{ currentSession()?.openedAt | date:'dd MMM yyyy, hh:mm a' }}
+                </p>
+
+                <p class="mt-1 text-sm text-slate-500">
+                    Saldo inicial:
+                    {{ currentSession()?.openingBalance | currency:'COP':'symbol':'1.0-0' }}
+                </p>
+
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+
+                <button (click)="openWithdrawModal()"
+                    class="rounded-xl bg-amber-500 px-5 py-3 font-medium text-white transition hover:bg-amber-600">
+                    Retirar dinero
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="mt-6 border-t border-slate-200 pt-6">
+
+            <label class="mb-2 block text-sm font-medium text-slate-700">
+                Saldo contado al cierre
+            </label>
+
+            <input type="number" [(ngModel)]="closingBalance" placeholder="Ingrese el dinero contado físicamente"
+                class="w-full rounded-xl border border-slate-200 px-4 py-3" />
+
+            <button (click)="closeCash()"
+                class="mt-4 rounded-xl bg-red-600 px-5 py-3 font-medium text-white transition hover:bg-red-700">
+                Cerrar caja
+            </button>
+
+        </div>
+
+    </div>
+
+    }
+
+    <!-- Historial -->
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+
+        <div class="border-b border-slate-200 p-5">
+
+            <h2 class="font-semibold text-slate-800">
+                Historial de Caja
+            </h2>
+
+        </div>
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full">
+
+                <thead>
+
+                    <tr class="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
+
+                        <th class="p-4">
+                            Apertura
+                        </th>
+
+                        <th>
+                            Cierre
+                        </th>
+
+                        <th>
+                            Inicial
+                        </th>
+
+                        <th>
+                            Final
+                        </th>
+
+                        <th>
+                            Diferencia
+                        </th>
+
+                        <th>
+                            Estado
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @for (
+                    session of history();
+                    track session.sessionId
+                    ) {
+
+                    <tr class="border-t border-slate-100 hover:bg-slate-50">
+
+                        <td class="p-4">
+
+                            {{ session.openedAt | date:'dd MMM yyyy, hh:mm a' }}
+
+                        </td>
+
+                        <td>
+
+                            @if(session.closedAt) {
+
+                            {{ session.closedAt | date:'dd MMM yyyy, hh:mm a' }}
+
+                            } @else {
+
+                            <span class="text-slate-400">
+                                Abierta
+                            </span>
+
+                            }
+
+                        </td>
+
+                        <td>
+
+                            {{
+                            session.openingBalance
+                            | currency:'COP':'symbol':'1.0-0'
+                            }}
+
+                        </td>
+
+                        <td>
+
+                            {{
+                            session.closingBalance
+                            | currency:'COP':'symbol':'1.0-0'
+                            }}
+
+                        </td>
+
+                        <td>
+
+                            {{
+                            session.difference
+                            | currency:'COP':'symbol':'1.0-0'
+                            }}
+
+                        </td>
+
+                        <td>
+
+                            @if(session.closedAt) {
+
+                            <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                                Cerrada
+                            </span>
+
+                            } @else {
+
+                            <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
+                                Abierta
+                            </span>
+
+                            }
+
+                        </td>
+
+                    </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+@if(withdrawModalOpen()) {
+
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+
+        <h2 class="text-xl font-semibold text-slate-800">
+            Retirar dinero de caja
+        </h2>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Registra una salida de dinero de la caja actual.
+        </p>
+
+        <div class="mt-6 space-y-4">
+
+            <div>
+
+                <label class="mb-2 block text-sm font-medium text-slate-700">
+                    Valor a retirar
+                </label>
+
+                <input type="number" [(ngModel)]="withdrawAmount"
+                    class="w-full rounded-xl border border-slate-200 px-4 py-3" />
+
+            </div>
+
+            <div>
+
+                <label class="mb-2 block text-sm font-medium text-slate-700">
+                    Método
+                </label>
+
+                <select [(ngModel)]="withdrawMethod" class="w-full rounded-xl border border-slate-200 px-4 py-3">
+
+                    <option value="EFECTIVO">
+                        Efectivo
+                    </option>
+
+                    <option value="NEQUI">
+                        Nequi
+                    </option>
+
+                    <option value="DAVIPLATA">
+                        Daviplata
+                    </option>
+
+                    <option value="TRANSFERENCIA">
+                        Transferencia
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <div class="mt-6 flex justify-end gap-3">
+
+            <button (click)="closeWithdrawModal()"
+                class="rounded-xl border border-slate-200 px-4 py-2 hover:bg-slate-50">
+                Cancelar
+            </button>
+
+            <button (click)="withdrawCash()" class="rounded-xl bg-red-600 px-4 py-2 text-white hover:bg-red-700">
+                Retirar
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+}

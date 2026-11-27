@@ -182,8 +182,11 @@ export class AttendancePageComponent implements OnInit {
             this.attendanceService
                 .checkOut(nuip)
                 .subscribe({
-                    next: () =>
-                        this.loadAttendances(),
+                    next: (res) => {
+                        this.loadAttendances()
+                        alert('Salida registrada')
+                    },
+
                     error: error =>
                         console.error(error)
                 });
@@ -195,8 +198,17 @@ export class AttendancePageComponent implements OnInit {
         this.attendanceService
             .checkIn(nuip)
             .subscribe({
-                next: () =>
-                    this.loadAttendances(),
+                next: (res: any) => {
+                    this.loadAttendances()
+                    if (res.status == 'MEMBERSHIP_NOT_FOUND')
+                        alert('Membresia no encontrada')
+
+                    if (res.status == 'CHECK_IN')
+                        alert('Ingreso registrado')
+
+
+                }
+                ,
                 error: error =>
                     console.error(error)
             });

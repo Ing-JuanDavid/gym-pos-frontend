@@ -69,4 +69,19 @@ export class MembershipService {
 
     }
 
+
+    update(
+        membershipId: number,
+        status: boolean
+    ) {
+
+        return this.http.patch(
+            `${this.apiUrl}/${membershipId}`,
+            {
+                status
+            }
+        );
+
+    }
+
 }

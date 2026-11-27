@@ -15,5 +15,7 @@ export interface MembershipDetailDto {
 
     plan_name: string;
 
+    nuip: number;
+
 
 }
