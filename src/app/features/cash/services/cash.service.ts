@@ -13,6 +13,11 @@ import {
 
 import { CashMapper } from '../mappers/chas.mapper';
 
+
+import { CashSession } from '../models/cash.model';
+
+import { Observable } from 'rxjs';
+
 import {
     CashSessionResponse,
     CashMovementResponse
@@ -64,6 +69,16 @@ export class CashService {
                 )
             );
 
+    }
+
+    getById(sessionId: number): Observable<CashSession> {
+        return this.http
+            .get<CashSessionResponse>(
+                `${this.apiUrl}/${sessionId}`
+            )
+            .pipe(
+                map(response => CashMapper.toSession(response))
+            );
     }
 
     getMovements(

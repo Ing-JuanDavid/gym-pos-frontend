@@ -9,7 +9,7 @@
 
 
 export interface Customer {
-    nuip: number;
+    nuip: string;
     firstName: string;
     lastName: string;
     phone: string;

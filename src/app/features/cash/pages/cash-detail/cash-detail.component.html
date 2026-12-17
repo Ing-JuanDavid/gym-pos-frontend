@@ -1,0 +1,471 @@
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+
+        <div>
+
+            <p class="text-xs uppercase tracking-widest text-slate-400">
+                Operación · Caja
+            </p>
+
+            <h1 class="mt-2 text-4xl font-bold text-slate-800">
+                Detalle de caja
+            </h1>
+
+            <p class="mt-2 text-slate-500">
+                Consulta el balance y los movimientos de la sesión.
+            </p>
+
+        </div>
+
+        <a routerLink="/cash-register"
+            class="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+            Volver a caja
+        </a>
+
+    </div>
+
+    @if (loading()) {
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-500">
+        Cargando información de caja...
+    </div>
+
+    } @else if (errorMessage()) {
+
+    <div class="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-700">
+        {{ errorMessage() }}
+    </div>
+
+    } @else if (session(); as cash) {
+
+    <!-- Información general -->
+    <div class="rounded-2xl border border-slate-200 bg-white p-6">
+
+        <div class="flex flex-wrap items-start justify-between gap-4">
+
+            <div>
+
+                <p class="text-xs uppercase tracking-widest text-slate-400">
+                    Sesión de caja
+                </p>
+
+                <h2 class="mt-2 text-2xl font-bold text-slate-800">
+                    Caja #{{ cash.sessionId }}
+                </h2>
+
+                <p class="mt-2 text-sm text-slate-500">
+                    Apertura:
+                    {{ cash.openedAt | date:'dd MMM yyyy, hh:mm a' }}
+                </p>
+
+                <p class="mt-1 text-sm text-slate-500">
+                    Cierre:
+
+                    @if(cash.closedAt) {
+
+                    {{
+                    cash.closedAt
+                    | date:'dd MMM yyyy, hh:mm a'
+                    }}
+
+                    } @else {
+
+                    Sin cerrar
+
+                    }
+
+                </p>
+
+            </div>
+
+            @if(cash.closedAt) {
+
+            <span class="rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700">
+                Cerrada
+            </span>
+
+            } @else {
+
+            <span class="rounded-full bg-green-100 px-4 py-2 text-sm font-medium text-green-700">
+                Abierta
+            </span>
+
+            }
+
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 md:grid-cols-3">
+
+            <div>
+
+                <p class="text-sm text-slate-500">
+                    Saldo inicial
+                </p>
+
+                <p class="mt-1 text-xl font-semibold text-slate-800">
+                    {{
+                    cash.openingBalance
+                    | currency:'COP':'symbol':'1.0-0'
+                    }}
+                </p>
+
+            </div>
+
+            <div>
+
+                <p class="text-sm text-slate-500">
+                    Saldo contado
+                </p>
+
+                <p class="mt-1 text-xl font-semibold text-slate-800">
+                    @if(cash.closingBalance !== null) {
+
+                    {{
+                    cash.closingBalance
+                    | currency:'COP':'symbol':'1.0-0'
+                    }}
+
+                    } @else {
+
+                    Pendiente
+
+                    }
+                </p>
+
+            </div>
+
+            <div>
+
+                <p class="text-sm text-slate-500">
+                    Movimientos registrados
+                </p>
+
+                <p class="mt-1 text-xl font-semibold text-slate-800">
+                    {{ totalMovements() }}
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- KPIs -->
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+
+        <!-- Balance -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+
+            <p class="text-xs uppercase tracking-widest text-slate-400">
+                Balance del sistema
+            </p>
+
+            <h2 class="mt-3 text-3xl font-bold text-indigo-600">
+                {{
+                systemBalance()
+                | currency:'COP':'symbol':'1.0-0'
+                }}
+            </h2>
+
+            <p class="mt-2 text-xs text-slate-500">
+                Inicial + entradas - salidas
+            </p>
+
+        </div>
+
+        <!-- Diferencia -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+
+            <p class="text-xs uppercase tracking-widest text-slate-400">
+                Diferencia
+            </p>
+
+            <h2 class="mt-3 text-3xl font-bold" [class.text-green-600]="balanceDifference() === 0"
+                [class.text-red-600]="balanceDifference() !== null && balanceDifference() !== 0"
+                [class.text-slate-400]="balanceDifference() === null">
+
+                @if(balanceDifference() !== null) {
+
+                {{
+                balanceDifference()
+                | currency:'COP':'symbol':'1.0-0'
+                }}
+
+                } @else {
+
+                Pendiente
+
+                }
+
+            </h2>
+
+            <p class="mt-2 text-xs text-slate-500">
+                Diferencia respecto al cierre
+            </p>
+
+        </div>
+
+        <!-- Efectivo -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+
+            <p class="text-xs uppercase tracking-widest text-slate-400">
+                Efectivo neto
+            </p>
+
+            <h2 class="mt-3 text-3xl font-bold text-green-600">
+                {{
+                cashBalance()
+                | currency:'COP':'symbol':'1.0-0'
+                }}
+            </h2>
+
+            <p class="mt-2 text-xs text-slate-500">
+                {{ cashMovements().length }} movimientos
+            </p>
+
+        </div>
+
+        <!-- Transferencias -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+
+            <p class="text-xs uppercase tracking-widest text-slate-400">
+                Transferencias netas
+            </p>
+
+            <h2 class="mt-3 text-3xl font-bold text-blue-600">
+                {{
+                transferBalance()
+                | currency:'COP':'symbol':'1.0-0'
+                }}
+            </h2>
+
+            <p class="mt-2 text-xs text-slate-500">
+                {{ transferMovements().length }} movimientos
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Resumen de entradas y salidas -->
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+
+        <!-- Entradas -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+
+            <p class="text-xs uppercase tracking-widest text-slate-400">
+                Total entradas
+            </p>
+
+            <h2 class="mt-2 text-2xl font-bold text-green-600">
+                {{
+                totalEntries()
+                | currency:'COP':'symbol':'1.0-0'
+                }}
+            </h2>
+
+        </div>
+
+        <!-- Salidas -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+
+            <p class="text-xs uppercase tracking-widest text-slate-400">
+                Total salidas
+            </p>
+
+            <h2 class="mt-2 text-2xl font-bold text-red-600">
+                {{
+                totalExits()
+                | currency:'COP':'symbol':'1.0-0'
+                }}
+            </h2>
+
+        </div>
+
+    </div>
+
+    <!-- Tabla de movimientos -->
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between border-b border-slate-200 p-5">
+
+            <div>
+
+                <h2 class="font-semibold text-slate-800">
+                    Movimientos de caja
+                </h2>
+
+                <p class="mt-1 text-sm text-slate-500">
+                    Historial de entradas y salidas de esta sesión.
+                </p>
+
+            </div>
+
+            <span class="rounded-lg bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-600">
+                {{ totalMovements() }} registros
+            </span>
+
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+
+            <table class="w-full min-w-[700px]">
+
+                <thead>
+
+                    <tr
+                        class="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
+
+                        <th class="p-4">
+                            Movimiento
+                        </th>
+
+                        <th class="p-4">
+                            Fecha
+                        </th>
+
+                        <th class="p-4">
+                            Método
+                        </th>
+
+                        <th class="p-4">
+                            Tipo
+                        </th>
+
+                        <th class="p-4 text-right">
+                            Valor
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @for (
+                    movement of movements();
+                    track movement.movementId
+                    ) {
+
+                    <tr class="border-t border-slate-100 transition hover:bg-slate-50">
+
+                        <td class="p-4">
+
+                            <span class="font-medium text-slate-700">
+                                #{{ movement.movementId }}
+                            </span>
+
+                        </td>
+
+                        <td class="p-4 text-sm text-slate-600">
+
+                            {{
+                            movement.createAt
+                            | date:'dd MMM yyyy, hh:mm a'
+                            }}
+
+                        </td>
+
+                        <td class="p-4">
+
+                            @if(movement.paymentType === 'EFECTIVO') {
+
+                            <span class="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+                                Efectivo
+                            </span>
+
+                            } @else {
+
+                            <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
+                                {{ movement.paymentType }}
+                            </span>
+
+                            }
+
+                        </td>
+
+                        <td class="p-4">
+
+                            @if(movement.movementType === 'ENTRADA') {
+
+                            <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
+                                Entrada
+                            </span>
+
+                            } @else {
+
+                            <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-700">
+                                Salida
+                            </span>
+
+                            }
+
+                        </td>
+
+                        <td class="p-4 text-right font-semibold"
+                            [class.text-green-600]="movement.movementType === 'ENTRADA'"
+                            [class.text-red-600]="movement.movementType === 'SALIDA'">
+
+                            @if(movement.movementType === 'ENTRADA') {
+                            +
+                            } @else {
+                            -
+                            }
+
+                            {{
+                            movement.amount
+                            | currency:'COP':'symbol':'1.0-0'
+                            }}
+
+                        </td>
+
+                    </tr>
+
+                    } @empty {
+
+                    <tr>
+
+                        <td colspan="5" class="p-12 text-center">
+
+                            <p class="font-medium text-slate-600">
+                                No hay movimientos registrados
+                            </p>
+
+                            <p class="mt-1 text-sm text-slate-500">
+                                Esta sesión todavía no tiene entradas o salidas.
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="border-t border-slate-200 px-5 py-4">
+
+            <p class="text-sm text-slate-500">
+
+                Mostrando
+                {{ totalMovements() }}
+                movimientos
+
+            </p>
+
+        </div>
+
+    </div>
+
+    }
+
+</div>

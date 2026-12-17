@@ -7,7 +7,7 @@ export interface SaleDto {
 }
 
 export interface SaleCreateRequest {
-    nuip: number;
+    nuip: string;
     details: SaleDetailRequest[];
 }
 

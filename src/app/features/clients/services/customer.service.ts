@@ -56,7 +56,7 @@ export class CustomerService {
 
 
   update(
-    nuip: number,
+    nuip: string,
     customer: CustomerUpdate
   ): Observable<Customer> {
 

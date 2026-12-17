@@ -10,6 +10,7 @@ import { CustomerDetailComponent } from './features/clients/components/customer-
 import { LoginComponent } from './features/login/login-page.component';
 import { authGuard } from './core/guards/auth.guard';
 import { CashComponent } from './features/cash/pages/cash.component';
+import { CashDetailComponent } from './features/cash/pages/cash-detail/cash-detail.component'
 
 export const routes: Routes = [
 
@@ -67,6 +68,10 @@ export const routes: Routes = [
             , {
                 path: 'cash-register',
                 component: CashComponent
+            },
+            {
+                path: 'cash-register/:sessionId',
+                component: CashDetailComponent
             }
 
         ]

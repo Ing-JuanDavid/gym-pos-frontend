@@ -20,6 +20,7 @@ import {
 import { CashSession } from '../models/cash.model';
 
 import { CashMovement } from '../models/cash.model';
+import { RouterLink } from '@angular/router';
 
 @Component({
     selector: 'app-cash',
@@ -27,7 +28,8 @@ import { CashMovement } from '../models/cash.model';
     imports: [
         FormsModule,
         CurrencyPipe,
-        DatePipe
+        DatePipe,
+        RouterLink
     ],
     templateUrl: './cash.component.html'
 })
@@ -61,6 +63,99 @@ export class CashComponent
     openingBalance = 0;
 
     closingBalance = 0;
+
+
+    // Configuración de paginación
+    readonly pageSize = 8;
+
+    readonly currentPage = signal(1);
+
+    // Total de registros
+    readonly totalSessions = computed(() =>
+        this.history().length
+    );
+
+    // Total de páginas
+    readonly totalPages = computed(() =>
+        Math.max(
+            1,
+            Math.ceil(
+                this.totalSessions() / this.pageSize
+            )
+        )
+    );
+
+    // Sesiones correspondientes a la página actual
+    readonly paginatedSessions = computed(() => {
+
+        const start =
+            (this.currentPage() - 1) * this.pageSize;
+
+        const end =
+            start + this.pageSize;
+
+        return this.history().slice(start, end);
+
+    });
+
+    // Primer registro visible
+    readonly firstRecord = computed(() => {
+
+        if (this.totalSessions() === 0) {
+            return 0;
+        }
+
+        return (
+            (this.currentPage() - 1) *
+            this.pageSize
+        ) + 1;
+
+    });
+
+    // Último registro visible
+    readonly lastRecord = computed(() =>
+        Math.min(
+            this.currentPage() * this.pageSize,
+            this.totalSessions()
+        )
+    );
+
+    nextPage(): void {
+
+        if (
+            this.currentPage() <
+            this.totalPages()
+        ) {
+            this.currentPage.update(
+                page => page + 1
+            );
+        }
+
+    }
+
+    previousPage(): void {
+
+        if (this.currentPage() > 1) {
+            this.currentPage.update(
+                page => page - 1
+            );
+        }
+
+    }
+
+    goToPage(page: number): void {
+
+        if (
+            !Number.isInteger(page) ||
+            page < 1 ||
+            page > this.totalPages()
+        ) {
+            return;
+        }
+
+        this.currentPage.set(page);
+
+    }
 
     ngOnInit(): void {
 
@@ -124,25 +219,50 @@ export class CashComponent
 
     loadHistory(): void {
 
+        this.loading.set(true);
+
         this.cashService
             .getAll()
             .subscribe({
 
                 next: sessions => {
 
-                    this.history.set(
-                        sessions
+                    const sortedSessions = [
+                        ...sessions
+                    ].sort(
+                        (a, b) =>
+                            b.openedAt.localeCompare(
+                                a.openedAt
+                            )
                     );
 
-                    this.loading.set(
-                        false
-                    );
+                    this.history.set(sortedSessions);
+
+                    if (
+                        this.currentPage() >
+                        this.totalPages()
+                    ) {
+                        this.currentPage.set(
+                            this.totalPages()
+                        );
+                    }
+
+                    this.loading.set(false);
+
+                },
+
+                error: error => {
+
+                    console.error(error);
+
+                    this.loading.set(false);
 
                 }
 
             });
 
     }
+
 
     openCash(): void {
 

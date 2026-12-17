@@ -1,6 +1,6 @@
 export interface CustomerDto {
     customer_id: number;
-    nuip: number;
+    nuip: string;
 
     first_name: string;
     last_name: string;
@@ -29,7 +29,7 @@ export interface CustomerUpdate {
 }
 
 export interface CreateCustomerRequest {
-    nuip: number;
+    nuip: string;
 
     first_name: string;
     last_name: string;

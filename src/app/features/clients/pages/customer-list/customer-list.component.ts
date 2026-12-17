@@ -125,7 +125,7 @@ export class CustomerListComponent implements OnInit {
 
     this.brokenPhotos.update(broken => {
       const next = new Set(broken);
-      next.delete(customer.nuip);
+      next.delete(Number(customer.nuip));
       return next;
     });
   }
@@ -133,11 +133,11 @@ export class CustomerListComponent implements OnInit {
   /** URL de la foto a mostrar en el avatar, o null para usar las iniciales. */
   photoFor(customer: Customer): string | null {
 
-    if (this.brokenPhotos().has(customer.nuip)) {
+    if (this.brokenPhotos().has(Number(customer.nuip))) {
       return null;
     }
 
-    const fresh = this.freshPhotos()[customer.nuip];
+    const fresh = this.freshPhotos()[Number(customer.nuip)];
 
     if (fresh) {
       return fresh;
@@ -149,7 +149,7 @@ export class CustomerListComponent implements OnInit {
   }
 
   markPhotoBroken(customer: Customer): void {
-    this.brokenPhotos.update(broken => new Set(broken).add(customer.nuip));
+    this.brokenPhotos.update(broken => new Set(broken).add(Number(customer.nuip)));
   }
 
   deleteCustomer(customer: Customer): void {
@@ -163,7 +163,7 @@ export class CustomerListComponent implements OnInit {
     }
 
     this.customerService
-      .delete(customer.nuip)
+      .delete(Number(customer.nuip))
       .subscribe({
         next: () => {
 
@@ -222,9 +222,11 @@ export class CustomerListComponent implements OnInit {
   }
 
   saveCustomer(event: {
-    nuip: number;
+    nuip: string;
     data: any;
   }): void {
+
+
 
     this.customerService
       .update(

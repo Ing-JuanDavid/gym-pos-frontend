@@ -151,6 +151,7 @@ export class PlanListComponent implements OnInit {
 
                 next: updated => {
 
+
                     this.plans.update(plans =>
                         plans.map(plan =>
                             plan.planId === updated.planId
@@ -186,7 +187,7 @@ export class PlanListComponent implements OnInit {
                 next: plan => {
 
                     this.get_plans()
-
+                    alert(`${plan.name}  creado`)
                     this.closeCreateModal();
 
                 },
